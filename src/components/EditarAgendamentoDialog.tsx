@@ -219,7 +219,7 @@ export function EditarAgendamentoDialog({ entry, open, onOpenChange, onUpdated }
 
             {error && (
               <div className="flex items-start gap-2 p-3 rounded-lg" style={{ backgroundColor: error.includes('Conflito') ? '#FEF2F2' : '#FFF7ED', border: `1px solid ${error.includes('Conflito') ? '#FECACA' : '#FDBA74'}` }}>
-                <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: error.includes('Conflito') ? '#DC2626' : '#D97706' }} />
+                <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" style={{ color: error.includes('Conflito') ? '#DC2626' : '#D97706' }} />
                 <div>
                   <p style={{ fontSize: '13px', fontWeight: 600, color: error.includes('Conflito') ? '#DC2626' : '#D97706' }}>
                     {error.includes('Conflito') ? 'Conflito de horário' : 'Erro ao salvar'}

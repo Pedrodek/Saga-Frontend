@@ -8,24 +8,20 @@ import { GradeProvider } from "./context/GradeContext"
 import { Toaster } from "./components/ui/sonner"
 import { Button } from "./components/ui/button"
 import { LogOut, User } from 'lucide-react'
+import { authService, UserData } from "./services/auth"
 
 export type NavigationItem = 'dashboard' | 'agendamento' | 'grade'
 
-interface UserData {
-  email: string
-  nome: string
-  perfil: string
-}
-
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavigationItem>('dashboard')
-  const [user, setUser] = useState<UserData | null>(null)
+  const [user, setUser] = useState<UserData | null>(() => authService.getCurrentUser())
 
   const handleLogin = (userData: UserData) => {
     setUser(userData)
   }
 
   const handleLogout = () => {
+    authService.logout()
     setUser(null)
     setActiveSection('dashboard')
   }

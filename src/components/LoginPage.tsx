@@ -5,34 +5,13 @@ import { Input } from "./ui/input"
 import { Label } from "./ui/label"
 import { Checkbox } from "./ui/checkbox"
 import { Alert, AlertDescription } from "./ui/alert"
-import { GraduationCap, Eye, EyeOff, Lock, Mail, AlertCircle } from 'lucide-react'
+import { GraduationCap, Eye, EyeOff, Lock, Mail, AlertCircle, Key } from 'lucide-react'
 import { toast } from 'sonner'
+import { authService, ADMIN_USER } from '../services/auth'
 
 interface LoginPageProps {
   onLogin: (userData: { email: string; nome: string; perfil: string }) => void
 }
-
-// Mock usuarios para demonstração
-const mockUsuarios = [
-  {
-    email: 'admin@universidade.edu',
-    senha: 'admin123',
-    nome: 'Administrador do Sistema',
-    perfil: 'Administrador'
-  },
-  {
-    email: 'coord.eng@universidade.edu',
-    senha: 'coord123',
-    nome: 'Coordenador de Engenharia',
-    perfil: 'Coordenador'
-  },
-  {
-    email: 'joao.silva@universidade.edu',
-    senha: 'prof123',
-    nome: 'Prof. João Silva',
-    perfil: 'Professor'
-  }
-]
 
 export function LoginPage({ onLogin }: LoginPageProps) {
   const [formData, setFormData] = useState({
@@ -55,186 +34,186 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
     setIsLoading(true)
 
-    // Simular delay de autenticação
-    await new Promise(resolve => setTimeout(resolve, 1000))
-
-    // Verificar credenciais
-    const usuario = mockUsuarios.find(
-      u => u.email === formData.email && u.senha === formData.senha
-    )
-
-    if (usuario) {
+    try {
+      const usuario = await authService.login(formData.email, formData.senha, rememberMe)
       toast.success(`Bem-vindo, ${usuario.nome}!`)
-      onLogin({
-        email: usuario.email,
-        nome: usuario.nome,
-        perfil: usuario.perfil
-      })
-    } else {
-      setError('Email ou senha incorretos')
+      onLogin(usuario)
+    } catch (err: any) {
+      setError(err.message || 'Erro ao fazer login')
+    } finally {
+      setIsLoading(false)
     }
-
-    setIsLoading(false)
   }
 
-  const handleDemoLogin = (tipo: 'admin' | 'coordenador' | 'professor') => {
-    const usuarios = {
-      admin: mockUsuarios[0],
-      coordenador: mockUsuarios[1],
-      professor: mockUsuarios[2]
-    }
-
-    const usuario = usuarios[tipo]
+  const handleDemoLogin = () => {
     setFormData({
-      email: usuario.email,
-      senha: usuario.senha
+      email: ADMIN_USER.email,
+      senha: ADMIN_USER.senha
+    })
+    toast.info('Credenciais de teste preenchidas!', {
+      description: 'Clique em "Entrar no Sistema" para acessar.',
+      duration: 3000
     })
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #1E3A8A 0%, #172554 50%, #1E3A8A 100%)' }}>
-      <div className="w-full max-w-md space-y-6">
-        {/* Logo e Título */}
-        <div className="text-center space-y-2">
-          <div className="mx-auto w-16 h-16 rounded-full flex items-center justify-center" style={{ backgroundColor: '#FBBF24' }}>
-            <GraduationCap className="w-8 h-8" style={{ color: '#1E3A8A' }} />
+    <div 
+      className="min-h-screen lg:h-screen lg:max-h-screen w-screen overflow-y-auto lg:overflow-hidden flex lg:grid lg:grid-cols-12 font-sans text-white"
+      style={{ background: 'linear-gradient(135deg, #1E3A8A 0%, #172554 100%)' }}
+    >
+      
+      {/* ── COLUNA ESQUERDA: FORMULÁRIO ── */}
+      <div className="w-full min-h-screen lg:min-h-0 lg:h-full lg:col-span-5 flex flex-col justify-between p-6 sm:p-12 md:p-16 z-10 bg-[#172554]/45 backdrop-blur-md">
+
+        {/* Top Header */}
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg bg-amber-500 shadow-amber-500/20">
+            <GraduationCap className="w-5.5 h-5.5 text-slate-950" />
           </div>
-          <h1 className="text-3xl font-bold text-white">SAGA</h1>
-          <p style={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-            Sistema de Alocação e Gestão Acadêmica
-          </p>
+          <div>
+            <h1 className="text-xl font-bold tracking-wider text-white">SAGA</h1>
+            <p className="text-[10px] uppercase tracking-widest text-slate-500">
+              Gestão Acadêmica
+            </p>
+          </div>
         </div>
 
-        {/* Card de Login */}
-        <Card className="shadow-lg" style={{ borderRadius: '16px' }}>
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl text-center">Fazer Login</CardTitle>
-            <CardDescription className="text-center">
-              Entre com suas credenciais para acessar o sistema
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
+        {/* Center Card Container */}
+        <div className="my-auto py-8 max-w-sm w-full mx-auto space-y-6">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-extrabold text-white tracking-tight">
+              Acesse sua conta
+            </h2>
+            <p className="text-slate-400 text-sm">
+              Entre com suas credenciais para gerenciar a instituição.
+            </p>
+          </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="seu.email@universidade.edu"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="pl-10"
-                  />
-                </div>
+          {error && (
+            <Alert variant="destructive" className="bg-red-950/50 border-red-900 text-red-200">
+              <AlertCircle className="h-4 w-4 text-red-400" />
+              <AlertDescription className="text-xs">{error}</AlertDescription>
+            </Alert>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Email Field */}
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-slate-300 text-xs font-semibold uppercase tracking-wider">
+                E-mail
+              </Label>
+              <div className="relative group">
+                <Mail className="absolute left-3 top-3.5 h-4 w-4 text-slate-500 group-focus-within:text-amber-500 transition-colors" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="admin@universidade.edu"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="pl-10 h-11 bg-slate-900/50 border-slate-800 text-white placeholder:text-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl transition-all"
+                />
               </div>
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="senha">Senha</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="senha"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Digite sua senha"
-                    value={formData.senha}
-                    onChange={(e) => setFormData({ ...formData, senha: e.target.value })}
-                    className="pl-10 pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 h-4 w-4 text-muted-foreground hover:text-foreground"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
+            {/* Password Field */}
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <Label htmlFor="senha" className="text-slate-300 text-xs font-semibold uppercase tracking-wider">
+                  Senha
+                </Label>
               </div>
+              <div className="relative group">
+                <Lock className="absolute left-3 top-3.5 h-4 w-4 text-slate-500 group-focus-within:text-amber-500 transition-colors" />
+                <Input
+                  id="senha"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  value={formData.senha}
+                  onChange={(e) => setFormData({ ...formData, senha: e.target.value })}
+                  className="pl-10 pr-10 h-11 bg-slate-900/50 border-slate-800 text-white placeholder:text-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-3.5 text-slate-500 hover:text-white transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
 
+            {/* Remember Me & Forgot Pass */}
+            <div className="flex items-center justify-between pt-1">
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="remember"
                   checked={rememberMe}
                   onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+                  className="border-slate-700 data-[state=checked]:bg-amber-500 data-[state=checked]:text-slate-950"
                 />
-                <Label htmlFor="remember" className="text-sm text-muted-foreground">
+                <Label htmlFor="remember" className="text-xs text-slate-400 cursor-pointer select-none">
                   Lembrar de mim
                 </Label>
               </div>
-
-              <Button type="submit" className="w-full" disabled={isLoading} style={{ backgroundColor: '#1E3A8A' }}>
-                {isLoading ? 'Entrando...' : 'Entrar'}
-              </Button>
-            </form>
-
-            {/* Links auxiliares */}
-            <div className="mt-4 text-center space-y-2">
-              <Button variant="link" className="text-sm text-muted-foreground">
-                Esqueceu sua senha?
-              </Button>
+              <button type="button" className="text-xs text-slate-400 hover:text-amber-500 transition-colors">
+                Esqueceu a senha?
+              </button>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Demonstração - Usuários de teste */}
-        <Card className="shadow-lg" style={{ borderRadius: '16px' }}>
-          <CardHeader>
-            <CardTitle className="text-center">Demonstração</CardTitle>
-            <CardDescription className="text-center">
-              Use os usuários de teste abaixo
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
+            {/* Submit Button */}
             <Button
-              variant="outline"
-              className="w-full justify-start"
-              onClick={() => handleDemoLogin('admin')}
+              type="submit"
+              className="w-full h-11 font-semibold text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/10 hover:shadow-amber-500/20 active:scale-[0.98] rounded-xl transition-all duration-200"
+              disabled={isLoading}
             >
-              <div className="text-left">
-                <div className="font-medium">Administrador</div>
-                <div className="text-sm text-muted-foreground">admin@universidade.edu</div>
-              </div>
+              {isLoading ? (
+                <div className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-4 w-4 text-slate-950" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  <span>Entrando...</span>
+                </div>
+              ) : (
+                'Entrar no Sistema'
+              )}
             </Button>
+          </form>
 
-            <Button
-              variant="outline"
-              className="w-full justify-start"
-              onClick={() => handleDemoLogin('coordenador')}
+          {/* Demo Login Selector (Discreto) */}
+          <div className="pt-4 border-t border-slate-900 space-y-2">
+            <p className="text-[11px] text-slate-500 text-center">
+              Quer testar a plataforma rapidamente?
+            </p>
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              className="w-full py-2.5 px-4 rounded-xl border border-slate-800 hover:border-slate-700 bg-slate-900/30 hover:bg-slate-900/60 text-slate-300 hover:text-white text-xs font-medium flex items-center justify-center gap-2.5 transition-all duration-200 group"
             >
-              <div className="text-left">
-                <div className="font-medium">Coordenador</div>
-                <div className="text-sm text-muted-foreground">coord.eng@universidade.edu</div>
-              </div>
-            </Button>
-
-            <Button
-              variant="outline"
-              className="w-full justify-start"
-              onClick={() => handleDemoLogin('professor')}
-            >
-              <div className="text-left">
-                <div className="font-medium">Professor</div>
-                <div className="text-sm text-muted-foreground">joao.silva@universidade.edu</div>
-              </div>
-            </Button>
-          </CardContent>
-        </Card>
+              <Key className="w-3.5 h-3.5 text-amber-500 group-hover:scale-110 transition-transform" />
+              <span>Acessar com Perfil de Teste (Admin)</span>
+            </button>
+          </div>
+        </div>
 
         {/* Footer */}
-        <div className="text-center">
-          <p className="text-sm" style={{ color: 'rgba(255, 255, 255, 0.5)' }}>
-            © 2026 SAGA - Sistema de Alocação e Gestão Acadêmica. Todos os direitos reservados.
+        <div className="text-center lg:text-left">
+          <p className="text-[10px] text-slate-600">
+            © 2026 SAGA - Sistema de Alocação e Gestão Acadêmica.<br className="hidden sm:inline" />
+            Todos os direitos reservados.
           </p>
         </div>
       </div>
+
+      {/* ── COLUNA DIREITA: BRANDING (OCULTO NO MOBILE) ── */}
+      <div className="hidden lg:col-span-7 lg:flex items-center justify-center relative w-full h-full overflow-hidden select-none bg-transparent p-12">
+        <img
+          src="/src/assets/Logo_SAGA.png"
+          alt="SAGA Logo"
+          className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl/40"
+        />
+      </div>
+
     </div>
   )
 }
